@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: xau
+      POSTGRES_PASSWORD: xau_password
+      POSTGRES_DB: xauusd
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xau -d xauusd"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      DATA_PROVIDER: ${DATA_PROVIDER:-mt5_bridge}   # MT5 itself runs on Windows -> use the bridge
+      DATABASE_URL: postgresql+asyncpg://xau:xau_password@db:5432/xauusd
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    volumes:
+      - botlogs:/app/logs            # docker compose exec bot tail -f logs/bot.log
+      - ./data/manual_news.json:/app/data/manual_news.json
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  botlogs:

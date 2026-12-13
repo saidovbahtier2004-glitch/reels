@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "period": "2025-01-03..2026-12-04",
+    "timeframe": "M5",
+    "decision_points": 136455,
+    "source": "XAUUSD_M1.csv.gz",
+    "system_walk_forward": {
+      "total_trades": 380,
+      "win_rate": 0.2816,
+      "profit_factor": 0.827,
+      "expectancy_r": -0.1243,
+      "max_drawdown_pct": 25.55,
+      "max_consecutive_losses": 17
+    }
+  },
+  "strategies": {
+    "smc": {
+      "trades": 8140,
+      "wins": 2250,
+      "win_rate": 0.2764,
+      "profit_factor": 0.761,
+      "expectancy_r": -0.1732,
+      "weight": 0.656,
+      "reliability": 0.328
+    },
+    "ict": {
+      "trades": 1441,
+      "wins": 419,
+      "win_rate": 0.2908,
+      "profit_factor": 0.82,
+      "expectancy_r": -0.1278,
+      "weight": 0.755,
+      "reliability": 0.377
+    },
+    "order_block": {
+      "trades": 15105,
+      "wins": 4182,
+      "win_rate": 0.2769,
+      "profit_factor": 0.765,
+      "expectancy_r": -0.1702,
+      "weight": 0.661,
+      "reliability": 0.33
+    },
+    "fvg": {
+      "trades": 10358,
+      "wins": 2805,
+      "win_rate": 0.2708,
+      "profit_factor": 0.741,
+      "expectancy_r": -0.1891,
+      "weight": 0.624,
+      "reliability": 0.312
+    },
+    "bos": {
+      "trades": 5235,
+      "wins": 1524,
+      "win_rate": 0.2911,
+      "profit_factor": 0.821,
+      "expectancy_r": -0.1272,
+      "weight": 0.748,
+      "reliability": 0.374
+    },
+    "choch": {
+      "trades": 6550,
+      "wins": 1936,
+      "win_rate": 0.2956,
+      "profit_factor": 0.838,
+      "expectancy_r": -0.1143,
+      "weight": 0.773,
+      "reliability": 0.387
+    },
+    "liquidity_sweep": {
+      "trades": 9365,
+      "wins": 2551,
+      "win_rate": 0.2724,
+      "profit_factor": 0.748,
+      "expectancy_r": -0.1831,
+      "weight": 0.636,
+      "reliability": 0.318
+    },
+    "support_resistance": {
+      "trades": 46650,
+      "wins": 12220,
+      "win_rate": 0.262,
+      "profit_factor": 0.709,
+      "expectancy_r": -0.2151,
+      "weight": 0.57,
+      "reliability": 0.285
+    },
+    "supply_demand": {
+      "trades": 1174,
+      "wins": 306,
+      "win_rate": 0.2606,
+      "profit_factor": 0.702,
+      "expectancy_r": -0.2199,
+      "weight": 0.582,
+      "reliability": 0.291
+    },
+    "ema": {
+      "trades": 10538,
+      "wins": 3104,
+      "win_rate": 0.2946,
+      "profit_factor": 0.834,
+      "expectancy_r": -0.1171,
+      "weight": 0.767,
+      "reliability": 0.384
+    },
+    "rsi_divergence": {
+      "trades": 1775,
+      "wins": 488,
+      "win_rate": 0.2749,
+      "profit_factor": 0.755,
+      "expectancy_r": -0.1775,
+      "weight": 0.657,
+      "reliability": 0.328
+    },
+    "macd": {
+      "trades": 10717,
+      "wins": 3152,
+      "win_rate": 0.2941,
+      "profit_factor": 0.831,
+      "expectancy_r": -0.1194,
+      "weight": 0.763,
+      "reliability": 0.381
+    },
+    "fibonacci": {
+      "trades": 4006,
+      "wins": 1120,
+      "win_rate": 0.2796,
+      "profit_factor": 0.774,
+      "expectancy_r": -0.1631,
+      "weight": 0.679,
+      "reliability": 0.339
+    },
+    "vwap": {
+      "trades": 4331,
+      "wins": 1263,
+      "win_rate": 0.2916,
+      "profit_factor": 0.823,
+      "expectancy_r": -0.1256,
+      "weight": 0.752,
+      "reliability": 0.376
+    },
+    "bollinger": {
+      "trades": 8845,
+      "wins": 2493,
+      "win_rate": 0.2819,
+      "profit_factor": 0.783,
+      "expectancy_r": -0.1557,
+      "weight": 0.691,
+      "reliability": 0.345
+    },
+    "atr_volatility": {
+      "trades": 10720,
+      "wins": 3057,
+      "win_rate": 0.2852,
+      "profit_factor": 0.797,
+      "expectancy_r": -0.145,
+      "weight": 0.712,
+      "reliability": 0.356
+    },
+    "trendline": {
+      "trades": 6781,
+      "wins": 1948,
+      "win_rate": 0.2873,
+      "profit_factor": 0.803,
+      "expectancy_r": -0.1404,
+      "weight": 0.722,
+      "reliability": 0.361
+    },
+    "breakout_retest": {
+      "trades": 4911,
+      "wins": 1396,
+      "win_rate": 0.2843,
+      "profit_factor": 0.793,
+      "expectancy_r": -0.148,
+      "weight": 0.708,
+      "reliability": 0.354
+    },
+    "candlestick": {
+      "trades": 13052,
+      "wins": 3406,
+      "win_rate": 0.261,
+      "profit_factor": 0.705,
+      "expectancy_r": -0.2177,
+      "weight": 0.567,
+      "reliability": 0.283
+    },
+    "mtf": {
+      "trades": 814,
+      "wins": 220,
+      "win_rate": 0.2703,
+      "profit_factor": 0.736,
+      "expectancy_r": -0.1921,
+      "weight": 0.642,
+      "reliability": 0.321
+    }
+  }
+}

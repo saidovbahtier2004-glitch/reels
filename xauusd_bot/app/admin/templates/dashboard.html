@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD Bot — Admin</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262a33; --text:#e6e8ec; --muted:#8b93a1; --gold:#d4a72c;
+          --buy:#22a06b; --sell:#e5484d; --warn:#e2a336; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:16px 24px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; } header h1 b { color:var(--gold); }
+  .pill { padding:3px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--muted); }
+  .pill.on { color:var(--buy); border-color:var(--buy); } .pill.off { color:var(--sell); border-color:var(--sell); }
+  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns:repeat(12,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .c3{grid-column:span 3} .c4{grid-column:span 4} .c6{grid-column:span 6} .c8{grid-column:span 8} .c12{grid-column:span 12}
+  @media (max-width:1000px){ .c3,.c4,.c6,.c8{grid-column:span 12} }
+  .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .v { font-size:24px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  .BUY{color:var(--buy)} .SELL{color:var(--sell)} .NEUTRAL{color:var(--muted)}
+  .muted{color:var(--muted)} .warn{color:var(--warn)}
+  label { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; }
+  input,select { background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 8px; width:110px; }
+  button { background:var(--gold); color:#111; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  h2 { font-size:14px; margin:0 0 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>GOLD</b> XAUUSD AI Signal Bot · Admin</h1>
+  <span id="st-enabled" class="pill">…</span>
+  <span id="st-provider" class="pill">…</span>
+  <span id="st-news" class="pill">…</span>
+  <span style="flex:1"></span>
+  <button id="toggle" class="secondary">…</button>
+</header>
+<main>
+  <div class="card c3"><div class="k">XAUUSD Bid / Ask</div><div class="v" id="price">—</div><div class="muted" id="price-meta"></div></div>
+  <div class="card c3"><div class="k">Win rate (paper)</div><div class="v" id="wr">—</div><div class="muted" id="pf"></div></div>
+  <div class="card c3"><div class="k">Signals today / 7d</div><div class="v" id="sigs">—</div><div class="muted" id="bs"></div></div>
+  <div class="card c3"><div class="k">Users / Premium</div><div class="v" id="users">—</div><div class="muted" id="uptime"></div></div>
+
+  <div class="card c8">
+    <div class="row" style="justify-content:space-between"><h2>Strategiyalar holati</h2>
+      <div class="row"><select id="tf"><option>M15</option><option>M5</option></select>
+      <button class="secondary" id="analyze">Analyze now</button></div></div>
+    <div id="cons" class="muted"></div>
+    <table><thead><tr><th>Strategy</th><th>Group</th><th>Vote</th><th>Str.</th><th>Hist. WR / n</th><th>Reason</th></tr></thead>
+    <tbody id="strats"></tbody></table>
+  </div>
+
+  <div class="card c4">
+    <h2>Risk & signal sozlamalari</h2>
+    <div id="settings"></div>
+    <div class="row" style="margin-top:10px"><button id="save">Saqlash</button><span id="saved" class="muted"></span></div>
+  </div>
+
+  <div class="card c12">
+    <h2>Oxirgi signallar</h2>
+    <table><thead><tr><th>#</th><th>Time (UTC)</th><th>TF</th><th>Dir</th><th>Type</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>Score</th><th>Status</th><th>R</th><th>P/L $</th></tr></thead>
+    <tbody id="signals"></tbody></table>
+  </div>
+
+  <div class="card c6">
+    <h2>Foydalanuvchilar</h2>
+    <div class="row" style="margin-bottom:8px"><input id="pid" placeholder="tg id" style="width:140px"><input id="pdays" placeholder="days" style="width:70px"><button class="secondary" id="grant">Premium berish</button></div>
+    <table><thead><tr><th>TG id</th><th>User</th><th>Premium</th><th>Notif.</th></tr></thead><tbody id="users-t"></tbody></table>
+  </div>
+  <div class="card c6">
+    <h2>Backtest strategiya statistikasi (vaznlar)</h2>
+    <div class="muted" id="bt-meta"></div>
+    <table><thead><tr><th>Strategy</th><th>Trades</th><th>WR</th><th>PF</th><th>Exp R</th><th>Weight</th></tr></thead><tbody id="bt"></tbody></table>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d=2) => (x === null || x === undefined) ? "—" : Number(x).toFixed(d);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FIELDS = [
+  ["risk_per_trade_pct","Risk / trade %","number","0.05"],["max_daily_loss_pct","Kunlik max zarar %","number","0.1"],
+  ["max_consecutive_losses","Max ketma-ket zarar","number","1"],["max_open_positions","Max ochiq pozitsiya","number","1"],
+  ["min_rr","Min R:R","number","0.1"],["max_spread","Max spread $","number","0.05"],
+  ["min_score","Min score","number","1"],["min_groups","Min guruhlar","number","1"],
+  ["max_signals_per_day","Max signal / kun","number","1"],["min_sl_atr","Min SL (xATR)","number","0.05"],
+  ["max_sl_atr","Max SL (xATR)","number","0.1"],["min_sl_usd","Min SL $","number","0.1"],["max_sl_usd","Max SL $","number","0.5"],
+  ["news_filter","News filter","checkbox"],["news_block_before_min","News: oldin (min)","number","5"],
+  ["news_block_after_min","News: keyin (min)","number","5"],
+  ["require_htf_alignment","Faqat H1/H4 trend bo'yicha","checkbox"],
+];
+let runtime = {};
+async function api(path, opts={}) {
+  const r = await fetch(path, {headers: {"Content-Type":"application/json"}, ...opts});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function loadStatus() {
+  const s = await api("/api/status");
+  $("st-enabled").textContent = s.bot_enabled ? "BOT ON" : "BOT OFF";
+  $("st-enabled").className = "pill " + (s.bot_enabled ? "on" : "off");
+  $("toggle").textContent = s.bot_enabled ? "Botni o'chirish" : "Botni yoqish";
+  $("toggle").onclick = async () => { await api("/api/settings", {method:"PUT", body: JSON.stringify({bot_enabled: !s.bot_enabled})}); refresh(); };
+  $("st-provider").textContent = `${s.provider}${s.provider_live ? "" : " (REPLAY)"} · ${s.connected ? "connected" : "disconnected"}`;
+  $("st-provider").className = "pill " + (s.connected ? "on" : "off");
+  $("st-news").textContent = s.news.blocked ? "NEWS BLOCK" : "news ok";
+  $("st-news").className = "pill " + (s.news.blocked ? "off" : "on");
+  $("st-news").title = s.news.reason;
+  if (s.price) {
+    $("price").textContent = `${fmt(s.price.bid)} / ${fmt(s.price.ask)}`;
+    $("price-meta").textContent = `spread ${fmt(s.price.spread)} · tick age ${s.price.age_s}s`;
+  } else { $("price").textContent = "—"; $("price-meta").innerHTML = `<span class="warn">${esc(s.data_error)}</span>`; }
+  $("users").textContent = `${s.users} / ${s.premium}`;
+  $("uptime").textContent = `uptime ${Math.round(s.uptime_s/60)} min · cycles ${s.cycles}`;
+}
+async function loadStats() {
+  const s = await api("/api/stats");
+  const a = s.all || {};
+  $("wr").textContent = a.total_trades ? (a.win_rate*100).toFixed(1) + "%" : "—";
+  $("pf").textContent = a.total_trades ? `PF ${fmt(a.profit_factor)} · ${a.total_trades} trades · ${fmt(a.net_r)} R` : "hali yopilgan savdo yo'q";
+  $("sigs").textContent = `${s.today_signals} / ${s.week_signals}`;
+  $("bs").textContent = `7d: BUY ${s.buy_count} · SELL ${s.sell_count}`;
+  $("bt").innerHTML = Object.entries(s.backtest_strategy_stats).map(([k,v]) =>
+    `<tr><td>${esc(k)}</td><td>${v.trades}</td><td>${(v.win_rate*100).toFixed(1)}%</td><td>${fmt(v.profit_factor)}</td><td>${fmt(v.expectancy_r,3)}</td><td>${fmt(v.weight)}</td></tr>`).join("");
+}
+async function loadStrategies() {
+  const all = await api("/api/strategies");
+  const a = all[$("tf").value];
+  if (!a) { $("cons").textContent = "Hali tahlil yo'q — 'Analyze now' bosing."; $("strats").innerHTML = ""; return; }
+  if (a.error) { $("cons").innerHTML = `<span class="warn">${esc(a.error)}</span>`; $("strats").innerHTML=""; return; }
+  $("cons").innerHTML = `Decision <b>${a.decision}</b> · <span class="${a.direction}">${a.direction}</span> · score <b>${fmt(a.score,0)}</b>/100 ` +
+     (a.reasons.length ? `<br><span class="warn">${a.reasons.map(esc).join(" · ")}</span>` : "");
+  $("strats").innerHTML = a.results.map(r => `<tr><td>${esc(r.name)}</td><td class="muted">${r.group}</td>
+     <td class="${r.valid ? r.dir : ''}">${r.valid ? r.dir : "INVALID"}</td><td>${r.dir !== "NEUTRAL" ? fmt(r.strength) : ""}</td>
+     <td class="muted">${r.hist && r.hist.trades ? (r.hist.win_rate*100).toFixed(0)+"% / "+r.hist.trades : "—"}</td>
+     <td class="muted">${esc(r.reason)}</td></tr>`).join("");
+}
+async function loadSignals() {
+  const rows = await api("/api/signals?limit=30");
+  $("signals").innerHTML = rows.map(s => `<tr><td>${s.id}</td><td>${s.created_at.slice(0,16).replace("T"," ")}</td><td>${s.tf}</td>
+    <td class="${s.dir}">${s.dir}</td><td>${s.type}</td><td>${fmt(s.entry)}</td><td>${fmt(s.sl)}</td><td>${fmt(s.tp1)}</td><td>${fmt(s.tp2)}</td><td>${fmt(s.tp3)}</td>
+    <td>${fmt(s.score,0)}</td><td>${s.result || s.status}${s.replay ? " (replay)" : ""}</td><td>${fmt(s.r)}</td><td>${fmt(s.pnl)}</td></tr>`).join("")
+    || `<tr><td colspan="14" class="muted">Hali signal yo'q</td></tr>`;
+}
+async function loadSettings() {
+  runtime = await api("/api/settings");
+  $("settings").innerHTML = FIELDS.map(([k,l,t,step]) => t === "checkbox"
+    ? `<label>${l}<input type="checkbox" id="f-${k}" ${runtime[k] ? "checked" : ""} style="width:auto"></label>`
+    : `<label>${l}<input type="number" step="${step}" id="f-${k}" value="${runtime[k]}"></label>`).join("") +
+    `<label>Timeframes<span><input type="checkbox" id="tf-M15" style="width:auto" ${runtime.timeframes.includes("M15")?"checked":""}> M15
+     <input type="checkbox" id="tf-M5" style="width:auto" ${runtime.timeframes.includes("M5")?"checked":""}> M5</span></label>` +
+    `<label>Sessiya (UTC soat)<span><input type="number" id="ses-a" style="width:52px" value="${runtime.session_hours_utc ? runtime.session_hours_utc[0] : ""}" placeholder="—">
+     – <input type="number" id="ses-b" style="width:52px" value="${runtime.session_hours_utc ? runtime.session_hours_utc[1] : ""}" placeholder="—"></span></label>`;
+}
+async function loadUsers() {
+  const us = await api("/api/users");
+  $("users-t").innerHTML = us.map(u => `<tr><td>${u.tg_id}</td><td>${esc(u.username || u.name || "")}</td>
+    <td>${u.premium ? "✅ " + (u.premium_until || "").slice(0,10) : "—"}</td><td>${u.notifications ? "on" : "off"}</td></tr>`).join("");
+}
+$("save").onclick = async () => {
+  const body = {};
+  for (const [k,,t] of FIELDS) body[k] = t === "checkbox" ? $("f-"+k).checked : Number($("f-"+k).value);
+  body.timeframes = ["M15","M5"].filter(t => $("tf-"+t).checked);
+  const sa = $("ses-a").value, sb = $("ses-b").value;
+  body.session_hours_utc = (sa !== "" && sb !== "") ? [Number(sa), Number(sb)] : [0, 24];
+  try { await api("/api/settings", {method:"PUT", body: JSON.stringify(body)}); $("saved").textContent = "Saqlandi ✓"; loadSettings(); }
+  catch (e) { $("saved").textContent = "Xato: " + e.message; }
+};
+$("analyze").onclick = async () => { $("cons").textContent = "Tahlil qilinmoqda…"; await api("/api/analyze/" + $("tf").value, {method:"POST"}); loadStrategies(); };
+$("tf").onchange = loadStrategies;
+$("grant").onclick = async () => {
+  try { await api("/api/premium", {method:"POST", body: JSON.stringify({tg_id: Number($("pid").value), days: Number($("pdays").value)})}); loadUsers(); }
+  catch (e) { alert(e.message); }
+};
+async function refresh() {
+  await Promise.allSettled([loadStatus(), loadStats(), loadStrategies(), loadSignals(), loadUsers()]);
+}
+loadSettings(); refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

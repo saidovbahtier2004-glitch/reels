@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+logs/
+data/*.csv.gz
+data/cache/
+data/bot.db
+data/manual_news.json
+.pytest_cache/
